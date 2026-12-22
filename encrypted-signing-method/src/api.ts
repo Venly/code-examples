@@ -17,23 +17,23 @@ export class Api {
     async doGet<T>(url: string,
                    headers?: any): Promise<T> {
         const resp = axios.get<ResponseEnvelope<T>>(API_ROOT + url, headers && {headers})
-        return this.processResultAndReturn<T>(resp);
+        return (await this.processResponse<T>(resp)).result;
     }
 
     async doPostWithInterceptor<T>(url: string,
                                    body: any,
-                                   interceptor: (cfg: InternalAxiosRequestConfig) => Promise<InternalAxiosRequestConfig>) {
+                                   interceptor: (cfg: InternalAxiosRequestConfig) => Promise<InternalAxiosRequestConfig>): Promise<ResponseEnvelope<T>> {
         const axiosInstance = axios.create({baseURL: API_ROOT});
         axiosInstance.interceptors.request.use(interceptor);
         const resp = axiosInstance
             .post<ResponseEnvelope<T>>(url, body, {
                 headers: this.getDefaultHeaders(),
             })
-        return this.processResultAndReturn<T>(resp);
+        return this.processResponse<T>(resp);
     }
 
 
-    private async processResultAndReturn<T>(axiosResponse: Promise<AxiosResponse<ResponseEnvelope<T>>>): Promise<T> {
+    private async processResponse<T>(axiosResponse: Promise<AxiosResponse<ResponseEnvelope<T>>>): Promise<ResponseEnvelope<T>> {
         const resp = await axiosResponse
             .then(r => r.data)
             .catch(err => err.response);
@@ -43,7 +43,7 @@ export class Api {
             console.error(resp.data);
             throw message;
         }
-        return resp.result;
+        return resp;
     }
 
     private getDefaultHeaders() {

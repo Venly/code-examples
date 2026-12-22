@@ -1,8 +1,8 @@
-import { createHash, randomUUID }                                                                 from 'crypto';
-import { EncryptedSigningMethodRequest, EncryptionKey, SigningMethodInput, SigningMethodRequest } from './models';
-import { Api }                                                                                    from './api';
-import { AesEncryption }                                                                          from './aes';
-import * as assert                                                                                from 'assert';
+import { createHash }                                                                                                               from 'crypto';
+import { EncryptedSigningMethodRequest, EncryptionKey, Operation, ResponseEncryptionKey, SigningMethodInput, SigningMethodRequest } from './models';
+import { Api }                                                                                                                      from './api';
+import { AesEncryption }                                                                                                            from './aes';
+import * as assert                                                                                                                  from 'assert';
 
 const {subtle} = globalThis.crypto;
 
@@ -16,11 +16,13 @@ export class SigningMethod {
     }
 
     public buildSigningMethodRequest(sm: SigningMethodInput,
-                                     requestBody: any): SigningMethodRequest {
+                                     requestBody: any,
+                                     idempotencyKey: string,
+                                     operation: Operation,
+                                     responseEncryptionKey: ResponseEncryptionKey): SigningMethodRequest {
         const sha256Hash = createHash('sha256')
             .update(JSON.stringify(requestBody))
             .digest('base64');
-        const idempotencyKey = randomUUID();
         return {
             id: sm.id,
             value: sm.value,
@@ -28,7 +30,9 @@ export class SigningMethod {
             signature: {
                 type: 'sha256',
                 value: sha256Hash
-            }
+            },
+            operation,
+            responseEncryptionKey
         }
     }
 

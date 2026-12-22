@@ -1,5 +1,6 @@
 export interface ResponseEnvelope<T> {
     success: boolean,
+    encrypted?: boolean,
     result: T;
 }
 
@@ -14,6 +15,16 @@ export interface EncryptionKey {
     encryptionAlgorithm: string;
 }
 
+export interface Operation {
+    method: string;
+    path: string;
+}
+
+export interface ResponseEncryptionKey {
+    type: 'RSA-OAEP-256';
+    value: string;
+}
+
 export interface SigningMethodRequest {
     id: string;
     value: string;
@@ -21,7 +32,9 @@ export interface SigningMethodRequest {
     signature: {
         type: string;
         value: string
-    }
+    };
+    operation: Operation;
+    responseEncryptionKey: ResponseEncryptionKey;
 }
 
 export interface EncryptedSigningMethodRequest {
